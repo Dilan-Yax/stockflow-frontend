@@ -6,8 +6,26 @@ import type {
   User,
 } from "@/types";
 
-const API_BASE_URL =
+const CONFIGURED_API_URL =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api";
+
+function getApiBaseUrl(): string {
+  if (typeof window === "undefined") return CONFIGURED_API_URL;
+  try {
+    const url = new URL(CONFIGURED_API_URL);
+    if (
+      url.hostname === "localhost" &&
+      window.location.hostname &&
+      window.location.hostname !== "localhost"
+    ) {
+      url.hostname = window.location.hostname;
+      return url.toString().replace(/\/$/, "");
+    }
+  } catch {
+    return CONFIGURED_API_URL;
+  }
+  return CONFIGURED_API_URL;
+}
 
 export class ApiError extends Error {
   readonly status: number;
@@ -25,7 +43,7 @@ async function apiRequest<T>(
 ): Promise<T> {
   const { token, headers, ...rest } = options;
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetch(`${getApiBaseUrl()}${path}`, {
     ...rest,
     headers: {
       "Content-Type": "application/json",

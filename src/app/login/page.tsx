@@ -13,13 +13,15 @@ import {
 import { useAuth } from "@/context/auth-context";
 import { ApiError } from "@/lib/api";
 
-function LoginForm() {
+function LoginFormInner({
+  justRegistered,
+  prefilledEmail,
+}: {
+  justRegistered: boolean;
+  prefilledEmail: string;
+}) {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const { login, user, isLoading } = useAuth();
-
-  const justRegistered = searchParams.get("registered") === "1";
-  const prefilledEmail = searchParams.get("email") ?? "";
 
   const [email, setEmail] = useState(prefilledEmail);
   const [password, setPassword] = useState("");
@@ -150,6 +152,20 @@ function LoginForm() {
         </p>
       </div>
     </div>
+  );
+}
+
+function LoginForm() {
+  const searchParams = useSearchParams();
+  const justRegistered = searchParams.get("registered") === "1";
+  const prefilledEmail = searchParams.get("email") ?? "";
+
+  return (
+    <LoginFormInner
+      key={prefilledEmail}
+      justRegistered={justRegistered}
+      prefilledEmail={prefilledEmail}
+    />
   );
 }
 
