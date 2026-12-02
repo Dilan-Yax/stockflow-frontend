@@ -5,11 +5,15 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, Suspense, useEffect, useState } from "react";
 import {
   AlertCircle,
-  Boxes,
+  ArrowRight,
   CheckCircle2,
+  Eye,
+  EyeOff,
   Loader2,
-  LogIn,
+  Lock,
+  Mail,
 } from "lucide-react";
+import { AuthShell } from "@/components/auth-shell";
 import { useAuth } from "@/context/auth-context";
 import { ApiError } from "@/lib/api";
 
@@ -25,6 +29,7 @@ function LoginFormInner({
 
   const [email, setEmail] = useState(prefilledEmail);
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -54,104 +59,115 @@ function LoginFormInner({
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-12">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <div className="mb-6 flex flex-col items-center text-center">
-          <Link
-            href="/"
-            className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-md shadow-indigo-600/20"
-          >
-            <Boxes className="h-6 w-6" />
-          </Link>
-          <h1 className="text-2xl font-bold text-slate-900">Iniciar sesión</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Ingresa tus credenciales para acceder al dashboard
-          </p>
+    <AuthShell
+      title="Bienvenido de vuelta"
+      subtitle="Ingresa tus credenciales para acceder a tu panel de inventario."
+    >
+      {justRegistered && !error && (
+        <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/80 p-3.5 text-sm text-emerald-800">
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+          <span>
+            Cuenta creada correctamente. Ahora inicia sesión para acceder al
+            dashboard.
+          </span>
         </div>
+      )}
 
-        {justRegistered && !error && (
-          <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-800">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>
-              Cuenta creada correctamente. Ahora inicia sesión para continuar.
-            </span>
-          </div>
-        )}
+      {error && (
+        <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50/80 p-3.5 text-sm text-red-700">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+          <span>{error}</span>
+        </div>
+      )}
 
-        {error && (
-          <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-700">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label
-              htmlFor="email"
-              className="mb-1.5 block text-sm font-medium text-slate-700"
-            >
-              Correo electrónico
-            </label>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label
+            htmlFor="email"
+            className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600"
+          >
+            Correo electrónico
+          </label>
+          <div className="relative">
+            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               id="email"
               type="email"
               required
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="nombre@correo.com"
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+              placeholder="nombre@empresa.com"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-3.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:ring-4 focus:ring-slate-900/5"
             />
           </div>
+        </div>
 
-          <div>
-            <label
-              htmlFor="password"
-              className="mb-1.5 block text-sm font-medium text-slate-700"
-            >
-              Contraseña
-            </label>
+        <div>
+          <label
+            htmlFor="password"
+            className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600"
+          >
+            Contraseña
+          </label>
+          <div className="relative">
+            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               id="password"
-              type="password"
+              type={showPassword ? "text" : "password"}
               required
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Tu contraseña"
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+              placeholder="••••••••"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-10 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:ring-4 focus:ring-slate-900/5"
             />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition hover:text-slate-700"
+              aria-label={
+                showPassword ? "Ocultar contraseña" : "Mostrar contraseña"
+              }
+            >
+              {showPassword ? (
+                <EyeOff className="h-4 w-4" />
+              ) : (
+                <Eye className="h-4 w-4" />
+              )}
+            </button>
           </div>
+        </div>
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {submitting ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Verificando...
-              </>
-            ) : (
-              <>
-                <LogIn className="h-4 w-4" />
-                Ingresar al Dashboard
-              </>
-            )}
-          </button>
-        </form>
+        <button
+          type="submit"
+          disabled={submitting}
+          className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {submitting ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              Verificando credenciales...
+            </>
+          ) : (
+            <>
+              Ingresar al Dashboard
+              <ArrowRight className="h-4 w-4" />
+            </>
+          )}
+        </button>
+      </form>
 
-        <p className="mt-6 text-center text-sm text-slate-600">
-          ¿Aún no tienes cuenta?{" "}
-          <Link
-            href="/register"
-            className="font-semibold text-indigo-600 hover:text-indigo-500"
-          >
-            Crear cuenta
-          </Link>
-        </p>
+      <div className="mt-6 border-t border-slate-100 pt-5 text-center text-sm text-slate-500">
+        ¿Aún no tienes una cuenta?{" "}
+        <Link
+          href="/register"
+          className="font-semibold text-indigo-600 transition hover:text-indigo-500"
+        >
+          Regístrate aquí
+        </Link>
       </div>
-    </div>
+    </AuthShell>
   );
 }
 
@@ -173,8 +189,8 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-slate-100">
-          <Loader2 className="h-6 w-6 animate-spin text-indigo-600" />
+        <div className="flex min-h-screen items-center justify-center bg-[#F6F7F9]">
+          <Loader2 className="h-6 w-6 animate-spin text-slate-700" />
         </div>
       }
     >
